@@ -67,6 +67,7 @@ pipeline {
                     sh '''
                         mkdir -p ~/.ssh
                         ssh-keyscan -H "$DOCKER_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+                        REMOTE_DIR="/home/ubuntu/$DEPLOY_DIR"
                         tar \
                           --exclude='.git' \
                           --exclude='.notes' \
@@ -78,9 +79,9 @@ pipeline {
                           --exclude='*.db' \
                           --exclude='*.log' \
                           -czf - . | ssh "ubuntu@$DOCKER_HOST" \
-                            "mkdir -p \"$HOME/$DEPLOY_DIR\" && tar -xzf - -C \"$HOME/$DEPLOY_DIR\""
+                            "mkdir -p '$REMOTE_DIR' && tar -xzf - -C '$REMOTE_DIR'"
                         ssh "ubuntu@$DOCKER_HOST" \
-                          "cd \"$HOME/$DEPLOY_DIR\" && FRONTEND_PORT=80 docker compose up -d --build && docker compose ps"
+                          "cd '$REMOTE_DIR' && FRONTEND_PORT=80 docker compose up -d --build && docker compose ps"
                     '''
                 }
             }
