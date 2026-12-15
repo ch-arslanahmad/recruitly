@@ -15,7 +15,7 @@ public class CorsConfig {
             public void addCorsMappings(CorsRegistry registry) {
                 registry
                     .addMapping("/**") // apply to all routes
-                    .allowedOrigins("http://localhost:5173") //  frontend URL
+                    .allowedOrigins("http://localhost:5173", "http://localhost") // dev and docker
                     .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                     .allowedHeaders("*") // any header
                     .allowCredentials(true); // allow cookies/auth headers

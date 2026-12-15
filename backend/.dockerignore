@@ -1,0 +1,15 @@
+node_modules/
+target/
+logs/
+*.db
+*.jar
+.classpath
+.project
+.settings/
+.factorypath
+.mvn/
+mvnw
+mvnw.cmd
+.git/
+.gitignore
+.DS_Store

@@ -1,0 +1,33 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - recruitly_data:/data
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:sqlite:/data/recruitly.db?foreign_keys=on&journal_mode=WAL
+      - APP_JWT_SECRET=WTx1+bJbzD00qln2eod4Gz9EVxL9j1eFLBEBURd+La0=
+      - SERVER_PORT=3000
+    networks:
+      - recruitly-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - recruitly-net
+
+volumes:
+  recruitly_data:
+
+networks:
+  recruitly-net:
+    driver: bridge
