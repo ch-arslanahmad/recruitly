@@ -8,6 +8,5 @@ RUN mvn package -DskipTests -q
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=builder /build/target/backend-0.0.1-SNAPSHOT.jar app.jar
-COPY .env .env
 EXPOSE 3000
 ENTRYPOINT ["java", "-jar", "app.jar"]

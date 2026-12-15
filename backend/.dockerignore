@@ -1,6 +1,7 @@
 node_modules/
 target/
 logs/
+.env
 *.db
 *.jar
 .classpath
