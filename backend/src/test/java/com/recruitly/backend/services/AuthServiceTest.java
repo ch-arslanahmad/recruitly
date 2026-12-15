@@ -36,17 +36,21 @@ class AuthServiceTest {
     void login_shouldReturnToken() {
         User user = new User();
         user.setUsername("test");
+        user.setPassword("password");
         user.setRole(User.Role.applicant);
 
         User oldUser = new User();
         oldUser.setUsername("test");
+        oldUser.setPassword("encoded-password");
         oldUser.setRole(User.Role.applicant);
 
         // find user by username
         when(userRepo.findByUsername("test")).thenReturn(Optional.of(oldUser));
 
         // password matching
-        when(encoder.matches(any(), any())).thenReturn(true);
+        when(
+            encoder.matches("password", "encoded-password")
+        ).thenReturn(true);
 
         when(
             jwtUtil.generateToken(oldUser.getId(), oldUser.getRole().toString())
@@ -59,6 +63,7 @@ class AuthServiceTest {
     void login_shouldThrow_whenUserNotFound() {
         User user = new User();
         user.setUsername("test");
+        user.setPassword("password");
         when(userRepo.findByUsername("test")).thenReturn(Optional.empty());
 
         assertThrows(ResponseStatusException.class, () ->
@@ -83,13 +88,18 @@ class AuthServiceTest {
     void login_shouldThrow_whenRoleMismatch() {
         User user = new User();
         user.setUsername("test");
+        user.setPassword("password");
         user.setRole(User.Role.applicant);
 
         User oldUser = new User();
         oldUser.setUsername("test");
+        oldUser.setPassword("encoded-password");
         oldUser.setRole(User.Role.recruiter);
 
         when(userRepo.findByUsername("test")).thenReturn(Optional.of(oldUser));
+        when(
+            encoder.matches("password", "encoded-password")
+        ).thenReturn(true);
 
         assertThrows(ResponseStatusException.class, () ->
             authService.login(user)

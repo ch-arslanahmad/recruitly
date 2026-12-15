@@ -32,6 +32,19 @@ public class AuthService {
     }
 
     public String login(User user) {
+        if (
+            user == null ||
+            user.getUsername() == null ||
+            user.getUsername().isBlank() ||
+            user.getPassword() == null ||
+            user.getPassword().isBlank()
+        ) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Username and password are required"
+            );
+        }
+
         User oldUser = userRepo.findByUsername(user.getUsername()).orElse(null);
 
         // not found check

@@ -153,7 +153,7 @@ public class JobController {
     public ResponseEntity<?> update(
         @PathVariable Long id,
         @AuthenticationPrincipal Long recruiterId,
-        @Valid @RequestBody Job job
+        @RequestBody Job job
     ) {
         try {
             boolean isUpdated = jobService.update(id, recruiterId, job);

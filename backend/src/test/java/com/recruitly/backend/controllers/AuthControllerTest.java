@@ -189,7 +189,7 @@ public class AuthControllerTest extends BaseControllerTest {
     }
 
     @Test
-    public void login_shouldReturn409_whenMissingFields() throws Exception {
+    public void login_shouldReturn400_whenMissingFields() throws Exception {
         mockMvc
             .perform(
                 post("/api/auth/login")
