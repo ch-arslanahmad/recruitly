@@ -50,8 +50,7 @@ recruitly/
 └── README.md
 ```
 
-> Branch `migrate/spring-boot` holds the current Spring Boot backend (code-complete,
-> compiles) — see `todo.md` for the one remaining smoke test.
+> The Spring Boot backend in `backend/` is the active backend on `main`.
 
 ## API Documentation
 
@@ -306,7 +305,6 @@ Request:
   "location": "Remote",
   "salary": 75000,
   "type": "full-time",
-  "company": "Recruitly Labs",
   "status": "open",
   "expires_at": "2025-01-01 15:30:00"
 }
@@ -324,7 +322,7 @@ Success response: `201 Created`
 }
 ```
 
-Note: the company is normally derived from the recruiter user record, but the current Java model still validates `company` on create. Until that validation is removed, include `company` in manual API requests.
+Note: `company` comes from the recruiter user record; don't send it when creating a job.
 
 #### Update a job
 
