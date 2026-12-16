@@ -17,7 +17,7 @@ pipeline {
             }
         }
 
-        stage('Backend - Test & Package') {
+        stage('Backend, Test & Package') {
             steps {
                 dir('backend') {
                     sh 'chmod +x mvnw'
@@ -27,7 +27,7 @@ pipeline {
             }
         }
 
-        stage('Frontend - Lint & Build') {
+        stage('Frontend, Lint & Build') {
             steps {
                 dir('frontend') {
                     sh 'npm ci'
@@ -57,10 +57,7 @@ pipeline {
 
         stage('Deploy (Docker host)') {
             when {
-                anyOf {
-                    branch 'main'
-                    branch 'jenkins-ci/cd'
-                }
+                branch 'jenkins-ci/cd'
             }
             steps {
                 sshagent(credentials: ['docker-host-ssh']) {
@@ -71,6 +68,7 @@ pipeline {
                         REMOTE_DIR="/home/$REMOTE_USER/$DEPLOY_DIR"
                         tar \
                           --exclude='.git' \
+                          --exclude='docs/' \
                           --exclude='.notes' \
                           --exclude='backend/.env' \
                           --exclude='backend/node_modules' \
