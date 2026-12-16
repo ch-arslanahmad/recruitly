@@ -1,14 +1,27 @@
 #!/usr/bin/env node
-import * as cdk from 'aws-cdk-lib/core';
-import { JenkinsStack } from '../lib/jenkins-stack';
+import * as cdk from "aws-cdk-lib/core";
+import { JenkinsStack } from "../lib/jenkins-stack";
+import { SecretsStack } from "../lib/secrets-stack";
 
 const app = new cdk.App();
 
 // configure the target account and Region
 // CDK_DEFAULT_ACCOUNT, is auto-added by the aws cli
-new JenkinsStack(app, 'JenkinsStack', {
-  env: {
-    account: process.env.CDK_DEFAULT_ACCOUNT,
-    region: 'us-east-1',
+const environment = {
+  account: process.env.CDK_DEFAULT_ACCOUNT,
+  region: "us-east-1",
+};
+
+const secretsStack = new SecretsStack(app, "SecretsStack", {
+  env: environment,
+});
+
+new JenkinsStack(app, "JenkinsStack", {
+  env: environment,
+  secrets: {
+    githubToken: secretsStack.githubToken,
+    sonarToken: secretsStack.sonarToken,
+    dockerHostSsh: secretsStack.dockerHostSsh,
+    jenkinsAdminPassword: secretsStack.jenkinsAdminPassword,
   },
 });

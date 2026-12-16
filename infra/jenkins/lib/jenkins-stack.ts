@@ -1,9 +1,19 @@
 import { CfnOutput, Duration, Stack, StackProps } from "aws-cdk-lib/core";
 import { Construct } from "constructs";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
+import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
+
+interface JenkinsStackProps extends StackProps {
+  secrets: {
+    githubToken: secretsmanager.ISecret;
+    sonarToken: secretsmanager.ISecret;
+    dockerHostSsh: secretsmanager.ISecret;
+    jenkinsAdminPassword: secretsmanager.ISecret;
+  };
+}
 
 export class JenkinsStack extends Stack {
-  constructor(scope: Construct, id: string, props?: StackProps) {
+  constructor(scope: Construct, id: string, props: JenkinsStackProps) {
     super(scope, id, props);
 
     // using default VPC for Jenkins stack, you can also create a new VPC if needed
@@ -39,7 +49,7 @@ export class JenkinsStack extends Stack {
       allowAllOutbound: true,
     });
 
-    // port 22 and 9000 allowed to access from outside (docker)
+    // port 22 and 80 allowed to access from outside (docker)
     dockerSg.addIngressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(22), "SSH");
     dockerSg.addIngressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(80), "HTTP");
 
@@ -82,6 +92,12 @@ export class JenkinsStack extends Stack {
       ],
     });
 
+    // Let Jenkins read only the secrets it needs from Secrets Manager.
+    props.secrets.githubToken.grantRead(jenkins.role);
+    props.secrets.sonarToken.grantRead(jenkins.role);
+    props.secrets.dockerHostSsh.grantRead(jenkins.role);
+    props.secrets.jenkinsAdminPassword.grantRead(jenkins.role);
+
     const sonarqube = new ec2.Instance(this, "SonarQubeInstance", {
       vpc,
       vpcSubnets: publicSubnets,
@@ -121,7 +137,7 @@ export class JenkinsStack extends Stack {
       ],
     });
 
-    // Outputs for public IPs and DNS names of the instances f
+    // Outputs for public IPs and DNS names of the instances
     new CfnOutput(this, "JenkinsPublicIp", {
       value: jenkins.instancePublicIp,
     });
