@@ -1,5 +1,7 @@
 import * as cdk from "aws-cdk-lib/core";
 import { Template } from "aws-cdk-lib/assertions";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { SecretsStack } from "../lib/secrets-stack";
 
 test("SecretsStack creates the four Jenkins secrets", () => {
@@ -54,4 +56,36 @@ test("SecretsStack creates the four Jenkins secrets", () => {
       },
     ],
   });
+});
+
+test("JCasC loads the branch-only Recruitly Multibranch job", () => {
+  const casc = readFileSync(
+    resolve(__dirname, "../config/jenkins.yaml"),
+    "utf8",
+  );
+  const jobDsl = readFileSync(
+    resolve(__dirname, "../config/jobs.groovy"),
+    "utf8",
+  );
+
+  expect(casc).toContain("file: /usr/local/share/jenkins/jobs.groovy");
+  expect(casc).toContain('url: "${JENKINS_URL}"');
+  expect(casc).toContain("githubpluginconfig:");
+  expect(casc).toContain('credentialsId: "github-token"');
+  expect(casc).toContain("manageHooks: true");
+  expect(jobDsl).toContain("multibranchPipelineJob('recruitly')");
+  expect(jobDsl).toContain("scanCredentialsId('github-token')");
+  expect(jobDsl).toContain("checkoutCredentialsId('github-token')");
+  expect(jobDsl).toContain("repoOwner('ch-arslanahmad')");
+  expect(jobDsl).toContain("repository('recruitly')");
+  expect(jobDsl).toContain("includes('jenkins-ci/cd')");
+  expect(jobDsl).toContain("scriptPath('Jenkinsfile')");
+
+  // PR builds are deferred because the Jenkinsfile currently binds sonar-token.
+  expect(jobDsl).toContain("buildOriginBranch(true)");
+  expect(jobDsl).toContain("buildOriginBranchWithPR(false)");
+  expect(jobDsl).toContain("buildOriginPRMerge(false)");
+  expect(jobDsl).toContain("buildOriginPRHead(false)");
+  expect(jobDsl).toContain("buildForkPRMerge(false)");
+  expect(jobDsl).toContain("buildForkPRHead(false)");
 });

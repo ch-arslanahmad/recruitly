@@ -1,6 +1,8 @@
 jenkins:
   systemMessage: "Recruitly Jenkins controller, configured as code."
   numExecutors: 1
+  jenkinsLocation:
+    url: "${JENKINS_URL}"
   securityRealm:
     local:
       allowsSignup: false
@@ -10,3 +12,14 @@ jenkins:
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
+
+unclassified:
+  githubpluginconfig:
+    configs:
+      - name: "GitHub"
+        apiUrl: "https://api.github.com"
+        credentialsId: "github-token"
+        manageHooks: true
+
+jobs:
+  - file: /usr/local/share/jenkins/jobs.groovy
