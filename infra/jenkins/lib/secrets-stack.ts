@@ -1,4 +1,4 @@
-import { Stack, StackProps } from "aws-cdk-lib/core";
+import { Stack, StackProps, Tags } from "aws-cdk-lib/core";
 import { Construct } from "constructs";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
 
@@ -14,25 +14,35 @@ export class SecretsStack extends Stack {
     // Secrets Manager generates an initial random value. One-time credential
     // setup must replace it with a GitHub token before main setup preflight.
     this.githubToken = new secretsmanager.Secret(this, "GitHubToken", {
-      secretName: "recruitly/jenkins/github-token",
+      secretName: "github-token",
       description: "GitHub token used by Jenkins",
     });
+    Tags.of(this.githubToken).add("jenkins:credentials:type", "string");
 
     this.sonarToken = new secretsmanager.Secret(this, "SonarToken", {
-      secretName: "recruitly/jenkins/sonar-token",
+      secretName: "sonar-token",
       description: "SonarQube token used by Jenkins",
     });
+    Tags.of(this.sonarToken).add("jenkins:credentials:type", "string");
 
     this.dockerHostSsh = new secretsmanager.Secret(this, "DockerHostSsh", {
-      secretName: "recruitly/jenkins/docker-host-ssh",
+      secretName: "docker-host-ssh",
       description: "SSH private key Jenkins uses to access the Docker host",
     });
+    Tags.of(this.dockerHostSsh).add(
+      "jenkins:credentials:type",
+      "sshUserPrivateKey",
+    );
+    Tags.of(this.dockerHostSsh).add(
+      "jenkins:credentials:username",
+      "jenkins-deploy",
+    );
 
     this.jenkinsAdminPassword = new secretsmanager.Secret(
       this,
       "JenkinsAdminPassword",
       {
-        secretName: "recruitly/jenkins/admin-password",
+        secretName: "jenkins-admin-password",
         description: "Password for the Jenkins administrator account",
       },
     );

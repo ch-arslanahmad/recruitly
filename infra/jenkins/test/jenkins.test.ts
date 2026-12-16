@@ -13,13 +13,45 @@ test("SecretsStack creates the four Jenkins secrets", () => {
 
   // Check that the stack defines the correct secret names.
   for (const secretName of [
-    "recruitly/jenkins/github-token",
-    "recruitly/jenkins/sonar-token",
-    "recruitly/jenkins/docker-host-ssh",
-    "recruitly/jenkins/admin-password",
+    "github-token",
+    "sonar-token",
+    "docker-host-ssh",
+    "jenkins-admin-password",
   ]) {
     template.hasResourceProperties("AWS::SecretsManager::Secret", {
       Name: secretName,
     });
   }
+
+  template.hasResourceProperties("AWS::SecretsManager::Secret", {
+    Name: "github-token",
+    Tags: [
+      {
+        Key: "jenkins:credentials:type",
+        Value: "string",
+      },
+    ],
+  });
+  template.hasResourceProperties("AWS::SecretsManager::Secret", {
+    Name: "sonar-token",
+    Tags: [
+      {
+        Key: "jenkins:credentials:type",
+        Value: "string",
+      },
+    ],
+  });
+  template.hasResourceProperties("AWS::SecretsManager::Secret", {
+    Name: "docker-host-ssh",
+    Tags: [
+      {
+        Key: "jenkins:credentials:type",
+        Value: "sshUserPrivateKey",
+      },
+      {
+        Key: "jenkins:credentials:username",
+        Value: "jenkins-deploy",
+      },
+    ],
+  });
 });
