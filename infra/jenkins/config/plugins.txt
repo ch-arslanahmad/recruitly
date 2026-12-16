@@ -1,0 +1,156 @@
+# Pinned Jenkins LTS version 2.580.3; resolved 2026-12-17.
+# Keep --latest false to use these pinned versions.
+# Each entry is a plugin ID and pinned version; descriptions explain its role.
+# Directly selected plugins and their dependency plugins
+# Basic HTML formatter for Jenkins user content.
+antisamy-markup-formatter:173.v680e3a_b_69ff3
+# Apache HTTP client libraries used by plugins that make HTTP requests.
+apache-httpcomponents-client-4-api:4.5.14-269.vfa_2321039a_83
+# ASM bytecode-analysis library used by Jenkins plugins.
+asm-api:9.11.1-226.vff833a_e4c58e
+# AWS SDK v2 core used by the AWS Secrets Manager plugins.
+aws-java-sdk2-core:2.56.0-80.v7a_7cdf2f4dc8
+# AWS SDK v2 Secrets Manager client used to retrieve secret values.
+aws-java-sdk2-secretsmanager:2.56.0-80.v7a_7cdf2f4dc8
+# Exposes eligible AWS Secrets Manager secrets as Jenkins credentials.
+aws-secrets-manager-credentials-provider:2.232.v40f90f21f7cb
+# Lets JCasC resolve secret references from AWS Secrets Manager.
+aws-secrets-manager-secret-source:2.87.v49cc86c50c3b_
+# Bootstrap 5 web assets used by Jenkins UI plugins.
+bootstrap5-api:5.3.9-1156.va_4c7fef67c56
+# Bouncy Castle cryptography library used by plugins.
+bouncycastle-api:2.30.1.87-312.v7904f076cdfd
+# Shared APIs for branch-oriented SCM jobs, including Multibranch Pipeline.
+branch-api:2.1303.v9f3b_95dc329d
+# Caffeine caching library used by plugins.
+caffeine-api:3.3.1-214.v18eb_56b_34920
+# Provides folders for organizing Jenkins jobs.
+cloudbees-folder:6.1107.v31f8955765c8
+# Apache Commons Lang utilities used by plugins.
+commons-lang3-api:3.21.0-122.v6a_ea_4fd34049
+# Apache Commons Text utilities used by plugins.
+commons-text-api:1.15.0-218.va_61573470393
+# Loads Jenkins global configuration from YAML files.
+configuration-as-code:2160.v83dd55ee0c65
+# Jenkins credential storage and credential-provider APIs.
+credentials:1525.va_cb_e1fa_4cc2a_
+# Makes credentials available to Pipeline steps as temporary environment values or files.
+credentials-binding:728.v902a_273b_8947
+# Supplies Jenkins job and build URL formatting APIs.
+display-url-api:2.226.vff1391f4a_9c4
+# Runs external processes as durable Pipeline tasks.
+durable-task:693.v48cb_3a_dd448a_
+# Font Awesome web assets used by Jenkins UI plugins.
+font-awesome-api:7.3.1-1013.v0835a_879ec6d
+# Git source-control integration for Jenkins jobs and Pipelines.
+git:5.11.1
+# Low-level Git client implementation used by the Git plugin.
+git-client:6.7.3
+# Integrates Jenkins with GitHub, including repository and status features.
+github:1.48.0
+# GitHub API client library used by GitHub integrations.
+github-api:1.330-492.v3941a_032db_2a_
+# Discovers GitHub branches and pull requests for Multibranch Pipeline jobs.
+github-branch-source:1989.v8b_98b_d4859b_7
+# Gson JSON library used by plugins.
+gson-api:2.15.0-212.v085f60a_8093b_
+# Provides a Jenkins controller identity key used by security features.
+instance-identity:203.v15e81a_1b_7a_38
+# Ionicons web assets used by Jenkins UI plugins.
+ionicons-api:113.ve4e1b_0b_09616
+# Jackson annotations support library.
+jackson-annotations2-api:2.23-28.v3db_d0f5f2387
+# Jackson JSON processing library.
+jackson2-api:2.22.4-449.v4ee9f4ec4123
+# Java activation framework API used by mail-related plugins.
+jakarta-activation-api:2.1.4-1
+# Jakarta Mail API used for email support.
+jakarta-mail-api:2.1.5-1
+# Jakarta XML binding API used for XML processing.
+jakarta-xml-bind-api:4.0.9-19.v2b_a_5b_44d9a_1c
+# Legacy Java activation API required by some plugin dependencies.
+javax-activation-api:1.2.0-8
+# JAXB implementation used for XML binding.
+jaxb:2.3.9-143.v5979df3304e6
+# JSON Web Token API used by plugins that handle signed tokens.
+jjwt-api:0.13.0-141.vd58b_a_9592b_6c
+# Defines Jenkins jobs using Groovy DSL scripts.
+job-dsl:3759.v91c1108cc4dd
+# Date and time library used by plugins.
+joda-time-api:2.15.2-217.veb_c26565f52f
+# Shared JSON APIs used by Jenkins plugins.
+json-api:20261213-235.v45ea_a_9ef118b_
+# JSONPath query library used by plugins.
+json-path-api:3.0.0-236.v4298487c9d01
+# Sends email notifications from Jenkins.
+mailer:534.v1b_36f5864073
+# Apache Mina SSHD common classes used by SSH-related plugins.
+mina-sshd-api-common:2.20.1-199.v8ce76b_c93542
+# Apache Mina SSHD core classes used by SSH-related plugins.
+mina-sshd-api-core:2.20.1-199.v8ce76b_c93542
+# Nimbus JOSE/JWT library used for signed-token operations.
+nimbus-jose-jwt-api:10.11.1-19.v408a_c5066329
+# OkHttp HTTP client library used by plugins.
+okhttp-api:5.5.0-242.v1482d48d3ea_3
+# Adds the build Pipeline step for triggering other Jenkins jobs.
+pipeline-build-step:609.v509153b_3e9ed
+# Loads Pipeline shared libraries from source control.
+pipeline-groovy-lib:822.vc95f70dea_db_7
+# Adds the interactive input/approval step to Pipeline.
+pipeline-input-step:569.v0f8e151653c2
+# Adds milestone steps to control ordering of concurrent Pipeline runs.
+pipeline-milestone-step:152.v6e22b_8cfc66c
+# Shared data model for Declarative Pipeline.
+pipeline-model-api:2.2296.vdf475b_647b_d8
+# Implements Declarative Pipeline syntax such as the pipeline block.
+pipeline-model-definition:2.2296.vdf475b_647b_d8
+# Provides extension points for Declarative Pipeline syntax.
+pipeline-model-extensions:2.2296.vdf475b_647b_d8
+# Adds stage blocks and stage-related Pipeline behavior.
+pipeline-stage-step:345.va_96187909426
+# Metadata labels used to associate Pipeline steps with stages.
+pipeline-stage-tags-metadata:2.2296.vdf475b_647b_d8
+# Stores basic username/password and secret-text credentials.
+plain-credentials:199.v9f8e1f741799
+# Shared utility APIs used by Jenkins plugins.
+plugin-util-api:7.1450.v332b_9d8a_c2df
+# Prism syntax-highlighting assets used by Jenkins UI plugins.
+prism-api:1.30.0-830.v51e96b_cd8df4
+# Shared source-control management APIs used by SCM plugins.
+scm-api:732.v830c71a_cfed3
+# Enforces Groovy sandboxing and script approval rules.
+script-security:1436.1438.v3dc5ef7d16f2
+# SnakeYAML parser used to read YAML configuration.
+snakeyaml-api:2.7-152.vc672728cf536
+# Adds the sshagent Pipeline step for using SSH credentials.
+ssh-agent:436.v00f1f2d49128
+# Stores SSH private-key credentials for Jenkins.
+ssh-credentials:372.va_250881b_08cd
+# Shared data structures and APIs used by Jenkins plugins.
+structs:362.va_b_695ef4fdf9
+# Expands macros in Jenkins job and build configuration.
+token-macro:477.vd4f0dc3cb_cf1
+# Shared API for representing variant values in plugins.
+variant:70.va_d9f17f859e0
+# Woodstox XML processing library used by plugins.
+woodstox-core-api:7.3.0-16.v017f30ed004c
+# Core bundle of Pipeline functionality and common Pipeline dependencies.
+workflow-aggregator:608.v67378e9d3db_1
+# Core Pipeline runtime APIs and execution model.
+workflow-api:1429.v7a_1b_efb_a_f7c5
+# Common utility steps such as retry, timeout, and file operations.
+workflow-basic-steps:1129.v60e3c7e6654d
+# Executes Pipeline Groovy scripts and controls Pipeline flow.
+workflow-cps:4407.v05c0cb_8fb_827
+# Runs external commands as durable Pipeline steps.
+workflow-durable-task-step:1479.v56e587f413a_7
+# Represents Pipeline jobs and their build history.
+workflow-job:1624.ve973eb_34e031
+# Creates Pipeline jobs that discover branches and pull requests.
+workflow-multibranch:842.v3a_b_59b_57b_e6e
+# Connects Pipeline checkout steps to source-control providers.
+workflow-scm-step:487.v41313a_96b_65d
+# Defines the common API used to implement Pipeline steps.
+workflow-step-api:730.vdc9cb_b_1ea_43a_
+# Shared support functions for Pipeline execution and persistence.
+workflow-support:1035.v6a_23b_e298a_5d

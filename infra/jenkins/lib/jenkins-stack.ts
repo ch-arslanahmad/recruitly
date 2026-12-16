@@ -28,6 +28,20 @@ function addSetupScript(instance: ec2.Instance, scriptName: string): void {
   );
 }
 
+function addJenkinsPluginManifest(instance: ec2.Instance): void {
+  const manifestPath = resolve(__dirname, "../config/plugins.txt");
+  const manifest = readFileSync(manifestPath, "utf8");
+  const encodedManifest = Buffer.from(manifest).toString("base64");
+  const destination = "/usr/local/share/jenkins/plugins.txt";
+
+  // Plugin IDs and versions are configuration, not secret values.
+  instance.userData.addCommands(
+    "install -d -m 0755 /usr/local/share/jenkins",
+    `printf '%s' '${encodedManifest}' | base64 --decode > '${destination}'`,
+    `chmod 0644 '${destination}'`,
+  );
+}
+
 export class JenkinsStack extends Stack {
   constructor(scope: Construct, id: string, props: JenkinsStackProps) {
     super(scope, id, props);
@@ -108,6 +122,7 @@ export class JenkinsStack extends Stack {
       ],
     });
 
+    addJenkinsPluginManifest(jenkins); // Add the plugin manifest to the Jenkins instance's user data so it can install plugins on first boot.
     addSetupScript(jenkins, "jenkins-setup.sh");
 
     // Let Jenkins read only the secrets it needs from Secrets Manager.

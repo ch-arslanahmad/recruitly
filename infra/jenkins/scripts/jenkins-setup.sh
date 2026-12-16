@@ -10,6 +10,11 @@ fail() {
   exit 1
 }
 
+jenkins_version="2.580.3"
+plugin_manager_version="2.17.0"
+plugin_manager_sha256="791f4b82363b6ee5686c180cb203237b4452d25154102caa3c960d662714f497"
+plugin_manifest="/usr/local/share/jenkins/plugins.txt"
+
 if [[ "${EUID}" -ne 0 ]]; then
   fail "Run this script as root."
 fi
@@ -67,7 +72,41 @@ REPOSITORY
 
 log "Installing and starting Jenkins."
 apt-get update
-apt-get install --yes jenkins
+apt-get install --yes "jenkins=${jenkins_version}"
+
+# Package installation can start Jenkins. Stop it before writing plugin files.
+systemctl stop jenkins || true
+
+if [[ ! -r "${plugin_manifest}" ]]; then
+  fail "Plugin manifest not found at ${plugin_manifest}."
+fi
+
+log "Downloading the pinned Jenkins Plugin Installation Manager."
+plugin_manager_jar="/usr/local/lib/jenkins-plugin-manager-${plugin_manager_version}.jar"
+install -d -m 0755 /usr/local/lib
+curl --fail --location --silent --show-error --retry 5 \
+  "https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/${plugin_manager_version}/jenkins-plugin-manager-${plugin_manager_version}.jar" \
+  --output "${plugin_manager_jar}"
+printf '%s  %s\n' "${plugin_manager_sha256}" "${plugin_manager_jar}" \
+  | sha256sum --check --status \
+  || fail "Jenkins Plugin Installation Manager checksum verification failed."
+
+log "Resolving and downloading the pinned Jenkins plugins."
+plugin_download_dir="$(mktemp --directory /tmp/jenkins-plugins.XXXXXX)"
+trap 'rm -rf -- "${plugin_download_dir}"' EXIT
+java -jar "${plugin_manager_jar}" \
+  --war /usr/share/java/jenkins.war \
+  --plugin-download-directory "${plugin_download_dir}" \
+  --plugin-file "${plugin_manifest}" \
+  --latest false
+
+jenkins_plugin_dir="/var/lib/jenkins/plugins"
+install -d -o jenkins -g jenkins -m 0755 "${jenkins_plugin_dir}"
+cp --archive "${plugin_download_dir}/." "${jenkins_plugin_dir}/"
+chown --recursive jenkins:jenkins "${jenkins_plugin_dir}"
+apt-mark hold jenkins
+
+log "Starting Jenkins with the pinned plugin set."
 systemctl enable --now jenkins
 
 log "Waiting for the Jenkins web service."
