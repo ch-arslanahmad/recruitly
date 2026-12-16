@@ -1,0 +1,12 @@
+jenkins:
+  systemMessage: "Recruitly Jenkins controller, configured as code."
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "jenkins-admin"
+          password: "${jenkins-admin-password}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false

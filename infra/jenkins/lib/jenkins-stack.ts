@@ -1,6 +1,7 @@
 import { CfnOutput, Duration, Stack, StackProps } from "aws-cdk-lib/core";
 import { Construct } from "constructs";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
+import * as iam from "aws-cdk-lib/aws-iam";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -38,6 +39,18 @@ function addJenkinsPluginManifest(instance: ec2.Instance): void {
   instance.userData.addCommands(
     "install -d -m 0755 /usr/local/share/jenkins",
     `printf '%s' '${encodedManifest}' | base64 --decode > '${destination}'`,
+    `chmod 0644 '${destination}'`,
+  );
+}
+
+function addJenkinsCasC(instance: ec2.Instance): void {
+  const configPath = resolve(__dirname, "../config/jenkins.yaml");
+  const config = readFileSync(configPath, "utf8");
+  const encodedConfig = Buffer.from(config).toString("base64");
+  const destination = "/usr/local/share/jenkins/jenkins.yaml";
+
+  instance.userData.addCommands(
+    `printf '%s' '${encodedConfig}' | base64 --decode > '${destination}'`,
     `chmod 0644 '${destination}'`,
   );
 }
@@ -123,6 +136,7 @@ export class JenkinsStack extends Stack {
     });
 
     addJenkinsPluginManifest(jenkins); // Add the plugin manifest to the Jenkins instance's user data so it can install plugins on first boot.
+    addJenkinsCasC(jenkins);
     addSetupScript(jenkins, "jenkins-setup.sh");
 
     // Let Jenkins read only the secrets it needs from Secrets Manager.
@@ -130,6 +144,17 @@ export class JenkinsStack extends Stack {
     props.secrets.sonarToken.grantRead(jenkins.role);
     props.secrets.dockerHostSsh.grantRead(jenkins.role);
     props.secrets.jenkinsAdminPassword.grantRead(jenkins.role);
+    // ListSecrets cannot be scoped to individual secret ARNs; value access
+    // remains limited to the four explicit grantRead permissions above.
+    new iam.Policy(this, "JenkinsSecretsListPolicy", {
+      roles: [jenkins.role],
+      statements: [
+        new iam.PolicyStatement({
+        actions: ["secretsmanager:ListSecrets"],
+        resources: ["*"],
+        }),
+      ],
+    });
 
     const sonarqube = new ec2.Instance(this, "SonarQubeInstance", {
       vpc,

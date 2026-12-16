@@ -14,6 +14,7 @@ jenkins_version="2.580.3"
 plugin_manager_version="2.17.0"
 plugin_manager_sha256="791f4b82363b6ee5686c180cb203237b4452d25154102caa3c960d662714f497"
 plugin_manifest="/usr/local/share/jenkins/plugins.txt"
+casc_source="/usr/local/share/jenkins/jenkins.yaml"
 
 if [[ "${EUID}" -ne 0 ]]; then
   fail "Run this script as root."
@@ -80,6 +81,9 @@ systemctl stop jenkins || true
 if [[ ! -r "${plugin_manifest}" ]]; then
   fail "Plugin manifest not found at ${plugin_manifest}."
 fi
+if [[ ! -r "${casc_source}" ]]; then
+  fail "Jenkins Configuration as Code file not found at ${casc_source}."
+fi
 
 log "Downloading the pinned Jenkins Plugin Installation Manager."
 plugin_manager_jar="/usr/local/lib/jenkins-plugin-manager-${plugin_manager_version}.jar"
@@ -105,6 +109,17 @@ install -d -o jenkins -g jenkins -m 0755 "${jenkins_plugin_dir}"
 cp --archive "${plugin_download_dir}/." "${jenkins_plugin_dir}/"
 chown --recursive jenkins:jenkins "${jenkins_plugin_dir}"
 apt-mark hold jenkins
+
+log "Configuring Jenkins Configuration as Code."
+install -o jenkins -g jenkins -m 0600 \
+  "${casc_source}" /var/lib/jenkins/jenkins.yaml
+install -d -m 0755 /etc/systemd/system/jenkins.service.d
+cat > /etc/systemd/system/jenkins.service.d/override.conf <<'SYSTEMD'
+[Service]
+Environment="JAVA_OPTS=-Djenkins.install.runSetupWizard=false"
+Environment="CASC_JENKINS_CONFIG=/var/lib/jenkins/jenkins.yaml"
+SYSTEMD
+systemctl daemon-reload
 
 log "Starting Jenkins with the pinned plugin set."
 systemctl enable --now jenkins
