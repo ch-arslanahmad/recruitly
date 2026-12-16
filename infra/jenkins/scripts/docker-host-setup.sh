@@ -77,4 +77,13 @@ systemctl enable --now docker
 log "Checking Docker Engine and Compose."
 docker info >/dev/null || fail "Docker Engine is not responding."
 docker compose version
+
+log "Preparing the Jenkins deployment account."
+if ! id --user jenkins-deploy >/dev/null 2>&1; then
+  useradd --create-home --shell /bin/bash jenkins-deploy
+fi
+usermod --append --groups docker jenkins-deploy
+install -d -o jenkins-deploy -g jenkins-deploy -m 0755 \
+  /home/jenkins-deploy/recruitly
+
 log "Docker host setup is complete."

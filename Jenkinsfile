@@ -67,7 +67,8 @@ pipeline {
                     sh '''
                         mkdir -p ~/.ssh
                         ssh-keyscan -H "$DOCKER_HOST" >> ~/.ssh/known_hosts 2>/dev/null
-                        REMOTE_DIR="/home/ubuntu/$DEPLOY_DIR"
+                        REMOTE_USER="jenkins-deploy"
+                        REMOTE_DIR="/home/$REMOTE_USER/$DEPLOY_DIR"
                         tar \
                           --exclude='.git' \
                           --exclude='.notes' \
@@ -78,9 +79,9 @@ pipeline {
                           --exclude='frontend/dist' \
                           --exclude='*.db' \
                           --exclude='*.log' \
-                          -czf - . | ssh "ubuntu@$DOCKER_HOST" \
+                          -czf - . | ssh "$REMOTE_USER@$DOCKER_HOST" \
                             "mkdir -p '$REMOTE_DIR' && tar -xzf - -C '$REMOTE_DIR'"
-                        ssh "ubuntu@$DOCKER_HOST" \
+                        ssh "$REMOTE_USER@$DOCKER_HOST" \
                           "cd '$REMOTE_DIR' && FRONTEND_PORT=80 docker compose up -d --build && docker compose ps"
                     '''
                 }
