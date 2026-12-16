@@ -2,6 +2,8 @@ import { CfnOutput, Duration, Stack, StackProps } from "aws-cdk-lib/core";
 import { Construct } from "constructs";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
 import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 interface JenkinsStackProps extends StackProps {
   secrets: {
@@ -10,6 +12,20 @@ interface JenkinsStackProps extends StackProps {
     dockerHostSsh: secretsmanager.ISecret;
     jenkinsAdminPassword: secretsmanager.ISecret;
   };
+}
+
+function addSetupScript(instance: ec2.Instance, scriptName: string): void {
+  const scriptPath = resolve(__dirname, "../scripts", scriptName);
+  const scriptContents = readFileSync(scriptPath, "utf8");
+  const encodedScript = Buffer.from(scriptContents).toString("base64");
+  const destination = `/usr/local/sbin/${scriptName}`;
+
+  // Copy the checked-in script into EC2 user data, then run it on first boot.
+  instance.userData.addCommands(
+    `printf '%s' '${encodedScript}' | base64 --decode > '${destination}'`,
+    `chmod 0750 '${destination}'`,
+    `'${destination}'`,
+  );
 }
 
 export class JenkinsStack extends Stack {
@@ -92,6 +108,8 @@ export class JenkinsStack extends Stack {
       ],
     });
 
+    addSetupScript(jenkins, "jenkins-setup.sh");
+
     // Let Jenkins read only the secrets it needs from Secrets Manager.
     props.secrets.githubToken.grantRead(jenkins.role);
     props.secrets.sonarToken.grantRead(jenkins.role);
@@ -109,14 +127,16 @@ export class JenkinsStack extends Stack {
       blockDevices: [
         {
           deviceName: "/dev/sda1",
-          // Create a 20-GiB disk.
-          volume: ec2.BlockDeviceVolume.ebs(20, {
+          // Allow space for SonarQube's image, indexes, and logs.
+          volume: ec2.BlockDeviceVolume.ebs(30, {
             volumeType: ec2.EbsDeviceVolumeType.GP3,
             encrypted: true,
           }),
         },
       ],
     });
+
+    addSetupScript(sonarqube, "sonarqube-setup.sh");
 
     const dockerHost = new ec2.Instance(this, "DockerHostInstance", {
       vpc,
@@ -136,6 +156,8 @@ export class JenkinsStack extends Stack {
         },
       ],
     });
+
+    addSetupScript(dockerHost, "docker-host-setup.sh");
 
     // Outputs for public IPs and DNS names of the instances
     new CfnOutput(this, "JenkinsPublicIp", {
