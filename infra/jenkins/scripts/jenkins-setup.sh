@@ -111,13 +111,24 @@ chown --recursive jenkins:jenkins "${jenkins_plugin_dir}"
 apt-mark hold jenkins
 
 log "Configuring Jenkins Configuration as Code."
+metadata_token="$(curl --fail --silent --show-error \
+  --request PUT \
+  --header "X-aws-ec2-metadata-token-ttl-seconds: 21600" \
+  http://169.254.169.254/latest/api/token)"
+jenkins_public_dns="$(curl --fail --silent --show-error \
+  --header "X-aws-ec2-metadata-token: ${metadata_token}" \
+  http://169.254.169.254/latest/meta-data/public-hostname)"
+unset metadata_token
+[[ -n "${jenkins_public_dns}" ]] || fail "Could not determine the Jenkins public DNS name."
+jenkins_url="http://${jenkins_public_dns}:8080/"
 install -o jenkins -g jenkins -m 0600 \
   "${casc_source}" /var/lib/jenkins/jenkins.yaml
 install -d -m 0755 /etc/systemd/system/jenkins.service.d
-cat > /etc/systemd/system/jenkins.service.d/override.conf <<'SYSTEMD'
+cat > /etc/systemd/system/jenkins.service.d/override.conf <<SYSTEMD
 [Service]
 Environment="JAVA_OPTS=-Djenkins.install.runSetupWizard=false"
 Environment="CASC_JENKINS_CONFIG=/var/lib/jenkins/jenkins.yaml"
+Environment="JENKINS_URL=${jenkins_url}"
 SYSTEMD
 systemctl daemon-reload
 

@@ -55,6 +55,18 @@ function addJenkinsCasC(instance: ec2.Instance): void {
   );
 }
 
+function addJenkinsJobDsl(instance: ec2.Instance): void {
+  const jobDslPath = resolve(__dirname, "../config/jobs.groovy");
+  const jobDsl = readFileSync(jobDslPath, "utf8");
+  const encodedJobDsl = Buffer.from(jobDsl).toString("base64");
+  const destination = "/usr/local/share/jenkins/jobs.groovy";
+
+  instance.userData.addCommands(
+    `printf '%s' '${encodedJobDsl}' | base64 --decode > '${destination}'`,
+    `chmod 0644 '${destination}'`,
+  );
+}
+
 export class JenkinsStack extends Stack {
   constructor(scope: Construct, id: string, props: JenkinsStackProps) {
     super(scope, id, props);
@@ -137,6 +149,7 @@ export class JenkinsStack extends Stack {
 
     addJenkinsPluginManifest(jenkins); // Add the plugin manifest to the Jenkins instance's user data so it can install plugins on first boot.
     addJenkinsCasC(jenkins);
+    addJenkinsJobDsl(jenkins);
     addSetupScript(jenkins, "jenkins-setup.sh");
 
     // Let Jenkins read only the secrets it needs from Secrets Manager.
