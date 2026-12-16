@@ -1,19 +1,14 @@
-import { Duration, Stack, StackProps } from 'aws-cdk-lib/core';
-import * as sns from 'aws-cdk-lib/aws-sns';
-import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
-import * as sqs from 'aws-cdk-lib/aws-sqs';
-import { Construct } from 'constructs';
+import { Duration, Stack, StackProps } from "aws-cdk-lib/core";
+import { Construct } from "constructs";
+import * as ec2 from "aws-cdk-lib/aws-ec2";
 
 export class JenkinsStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
 
-    const queue = new sqs.Queue(this, 'JenkinsQueue', {
-      visibilityTimeout: Duration.seconds(300)
+    // using default VPC for Jenkins stack, you can also create a new VPC if needed
+    const vpc = ec2.Vpc.fromLookup(this, "DefaultVpc", {
+      isDefault: true,
     });
-
-    const topic = new sns.Topic(this, 'JenkinsTopic');
-
-    topic.addSubscription(new subs.SqsSubscription(queue));
   }
 }

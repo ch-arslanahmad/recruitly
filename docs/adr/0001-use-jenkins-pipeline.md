@@ -27,6 +27,8 @@ The pipeline will define stages for checkout, backend verification, frontend ver
 - **Branch-aware:** Multibranch Pipeline discovers branches and pull requests and runs the same `Jenkinsfile` per branch.
 - **Fits this repo's shape:** the project is already containerized with `docker-compose.yml`; the pipeline can deploy the compose stack directly instead of building/running a single container.
 - **Clear failure points:** stage boundaries make it obvious whether the backend, frontend, analysis, or deploy step failed.
+- **Self-hosted and open source:** running Jenkins on infrastructure we control provides hands-on experience with an open-source CI/CD server and its administration. The build and deployment run on our Jenkins setup rather than depending on GitHub Actions. GitHub still hosts the repository and provides the webhook/branch-source integration, so this reduces dependence on GitHub's CI service, not on GitHub as the source-control platform.
+- **Learning value:** setting up and operating Jenkins, its plugins, credentials, agents, and integrations is an intentional part of this project. GitHub Actions might be the simpler default when the goal is only to add CI to a GitHub repository, but it would not teach these self-hosting and Jenkins operations.
 
 ## Consequences
 
