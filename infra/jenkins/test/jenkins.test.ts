@@ -4,18 +4,17 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { SecretsStack } from "../lib/secrets-stack";
 
-test("SecretsStack creates the four Jenkins secrets", () => {
+test("SecretsStack creates three managed secrets and imports GitHub token", () => {
   const app = new cdk.App();
   const stack = new SecretsStack(app, "TestSecretsStack");
   // Inspect the synthesized template without creating anything in AWS.
   const template = Template.fromStack(stack);
 
   // Check the stack defines exactly the secret resources the project needs.
-  template.resourceCountIs("AWS::SecretsManager::Secret", 4);
+  template.resourceCountIs("AWS::SecretsManager::Secret", 3);
 
-  // Check that the stack defines the correct secret names.
+  // The GitHub token is external; SecretsStack must not create or delete it.
   for (const secretName of [
-    "github-token",
     "sonar-token",
     "docker-host-ssh",
     "jenkins-admin-password",
@@ -24,16 +23,7 @@ test("SecretsStack creates the four Jenkins secrets", () => {
       Name: secretName,
     });
   }
-
-  template.hasResourceProperties("AWS::SecretsManager::Secret", {
-    Name: "github-token",
-    Tags: [
-      {
-        Key: "jenkins:credentials:type",
-        Value: "string",
-      },
-    ],
-  });
+  expect(stack.githubToken.secretName).toBe("github-token");
   template.hasResourceProperties("AWS::SecretsManager::Secret", {
     Name: "sonar-token",
     Tags: [

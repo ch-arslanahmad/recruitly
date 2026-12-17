@@ -2,7 +2,10 @@
 import * as cdk from "aws-cdk-lib/core";
 import { JenkinsStack } from "../lib/jenkins-stack";
 import { SecretsStack } from "../lib/secrets-stack";
+import { assertGithubTokenIsValid } from "../lib/github-token-gate";
 
+// Fail before constructing either stack, so synth and deploy use the same gate.
+assertGithubTokenIsValid();
 const app = new cdk.App();
 
 // configure the target account and Region
