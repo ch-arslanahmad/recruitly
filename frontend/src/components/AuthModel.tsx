@@ -80,7 +80,7 @@ function AuthModel({
     return (
         <div className="auth-container">
             {mode === "register" ? (
-                <h2 className="auth-title">Create a new Account</h2>
+                <h2 className="auth-title">Create an Account</h2>
             ) : (
                 <h2 className="auth-title">Welcome Back</h2>
             )}
