@@ -87,3 +87,16 @@ test("JCasC loads the branch-only Recruitly Multibranch job", () => {
   expect(jobDsl).toContain("buildForkPRMerge(false)");
   expect(jobDsl).toContain("buildForkPRHead(false)");
 });
+
+test("Jenkinsfile deploys to the Docker host over the dedicated SSH credential", () => {
+  const pipeline = readFileSync(
+    resolve(__dirname, "../../../Jenkinsfile"),
+    "utf8",
+  );
+
+  expect(pipeline).toContain("sshagent(credentials: ['docker-host-ssh'])");
+  expect(pipeline).toContain("branch 'jenkins-ci/cd'");
+  expect(pipeline).toContain("tar");
+  expect(pipeline).toContain("ssh \"$REMOTE_USER@$DOCKER_HOST\"");
+  expect(pipeline).toContain("docker compose up -d --build");
+});
