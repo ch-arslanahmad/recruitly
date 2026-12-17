@@ -39,11 +39,11 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                withSonarQubeEnv('SonarQube') {
                     sh '''
+                        set +x
+                        export SONAR_TOKEN="$SONAR_AUTH_TOKEN"
                         sonar-scanner \
-                          -Dsonar.host.url="$SONAR_HOST_URL" \
-                          -Dsonar.token="$SONAR_TOKEN" \
                           -Dsonar.projectKey=recruitly \
                           -Dsonar.projectName=Recruitly \
                           -Dsonar.sources=backend/src/main/java,frontend/src \
