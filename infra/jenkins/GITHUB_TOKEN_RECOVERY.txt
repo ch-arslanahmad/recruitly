@@ -1,0 +1,32 @@
+GitHub token setup and recovery
+===============================
+
+The CDK app requires a valid `github-token` secret in us-east-1 before it
+constructs either stack. The secret is external to SecretsStack, so deleting
+SecretsStack does not delete the GitHub token.
+
+If the secret is missing, empty, a placeholder, or invalid, run:
+
+  bash infra/jenkins/scripts/manage-jenkins-access.sh store-github-token
+
+The helper hides the token while prompting, validates repository access before
+creating or updating the secret, and reads the value back to verify its SHA-256
+hash. The secret is tagged for Jenkins credential discovery.
+
+Recovery after a bad secret write
+---------------------------------
+
+Secrets Manager stores values as versions. A successful `put-secret-value`
+moves `AWSCURRENT` to the new version and moves the former current version to
+`AWSPREVIOUS`. After a bad write, restore the known-good version labeled
+`AWSPREVIOUS` promptly in the Secrets Manager console by moving its
+`AWSCURRENT` staging label back to that version. Further successful writes can
+move `AWSPREVIOUS` again.
+
+After restoring, rerun CDK synthesis or deployment. The CDK preflight validates
+the currently selected secret value against:
+
+  https://api.github.com/repos/ch-arslanahmad/recruitly
+
+No token value should be placed in shell arguments, logs, source files, or
+documentation.
