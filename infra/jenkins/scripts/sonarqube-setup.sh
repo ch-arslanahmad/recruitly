@@ -34,7 +34,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 log "Installing Docker Engine and the Compose plugin for SonarQube."
 apt-get update
-apt-get install --yes ca-certificates curl
+apt-get install --yes awscli ca-certificates curl jq
 install -m 0755 -d /etc/apt/keyrings
 curl --fail --location --silent --show-error --retry 5 \
   https://download.docker.com/linux/ubuntu/gpg \
@@ -111,10 +111,17 @@ for attempt in $(seq 1 180); do
     http://127.0.0.1:9000/api/system/status 2>/dev/null \
     | grep --quiet '"status"[[:space:]]*:[[:space:]]*"UP"'; then
     log "SonarQube is healthy on port 9000."
-    exit 0
+    break
   fi
   sleep 5
 done
 
-docker compose --file /opt/sonarqube/compose.yaml logs --tail 80 || true
-fail "SonarQube did not report healthy within 15 minutes."
+if ! curl --fail --silent --show-error --max-time 3 \
+  http://127.0.0.1:9000/api/system/status 2>/dev/null \
+  | grep --quiet '"status"[[:space:]]*:[[:space:]]*"UP"'; then
+  docker compose --file /opt/sonarqube/compose.yaml logs --tail 80 || true
+  fail "SonarQube did not report healthy within 15 minutes."
+fi
+
+log "Provisioning SonarQube administrator password, project, and Jenkins token."
+/usr/local/sbin/provision-sonarqube-instance.sh

@@ -5,6 +5,7 @@ import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
 export class SecretsStack extends Stack {
   readonly githubToken: secretsmanager.ISecret;
   readonly sonarToken: secretsmanager.Secret;
+  readonly sonarAdminPassword: secretsmanager.Secret;
   readonly dockerHostSsh: secretsmanager.Secret;
   readonly jenkinsAdminPassword: secretsmanager.Secret;
 
@@ -23,6 +24,19 @@ export class SecretsStack extends Stack {
       description: "SonarQube token used by Jenkins",
     });
     Tags.of(this.sonarToken).add("jenkins:credentials:type", "string");
+
+    this.sonarAdminPassword = new secretsmanager.Secret(
+      this,
+      "SonarAdminPassword",
+      {
+        secretName: "sonarqube-admin-password",
+        description: "Generated administrator password for SonarQube",
+        generateSecretString: {
+          passwordLength: 32,
+          excludeCharacters: "\"'\\/@ `",
+        },
+      },
+    );
 
     this.dockerHostSsh = new secretsmanager.Secret(this, "DockerHostSsh", {
       secretName: "docker-host-ssh",

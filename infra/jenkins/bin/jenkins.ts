@@ -24,6 +24,7 @@ new JenkinsStack(app, "JenkinsStack", {
   secrets: {
     githubToken: secretsStack.githubToken,
     sonarToken: secretsStack.sonarToken,
+    sonarAdminPassword: secretsStack.sonarAdminPassword,
     dockerHostSsh: secretsStack.dockerHostSsh,
     jenkinsAdminPassword: secretsStack.jenkinsAdminPassword,
   },

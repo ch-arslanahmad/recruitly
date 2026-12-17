@@ -10,6 +10,7 @@ interface JenkinsStackProps extends StackProps {
   secrets: {
     githubToken: secretsmanager.ISecret;
     sonarToken: secretsmanager.ISecret;
+    sonarAdminPassword: secretsmanager.ISecret;
     dockerHostSsh: secretsmanager.ISecret;
     jenkinsAdminPassword: secretsmanager.ISecret;
   };
@@ -26,6 +27,18 @@ function addSetupScript(instance: ec2.Instance, scriptName: string): void {
     `printf '%s' '${encodedScript}' | base64 --decode > '${destination}'`,
     `chmod 0750 '${destination}'`,
     `'${destination}'`,
+  );
+}
+
+function addSupportScript(instance: ec2.Instance, scriptName: string): void {
+  const scriptPath = resolve(__dirname, "../scripts", scriptName);
+  const scriptContents = readFileSync(scriptPath, "utf8");
+  const encodedScript = Buffer.from(scriptContents).toString("base64");
+  const destination = `/usr/local/sbin/${scriptName}`;
+
+  instance.userData.addCommands(
+    `printf '%s' '${encodedScript}' | base64 --decode > '${destination}'`,
+    `chmod 0750 '${destination}'`,
   );
 }
 
@@ -189,6 +202,10 @@ export class JenkinsStack extends Stack {
       ],
     });
 
+    props.secrets.sonarAdminPassword.grantRead(sonarqube.role);
+    props.secrets.sonarToken.grantRead(sonarqube.role);
+    props.secrets.sonarToken.grantWrite(sonarqube.role);
+    addSupportScript(sonarqube, "provision-sonarqube-instance.sh");
     addSetupScript(sonarqube, "sonarqube-setup.sh");
 
     const dockerHost = new ec2.Instance(this, "DockerHostInstance", {
